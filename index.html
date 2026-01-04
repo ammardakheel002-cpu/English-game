@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>English Grammar Game</title>
+
+  <style>
+    :root{
+      --bg:#0b1220; --text:#eaf0ff; --muted:#a9b6d6;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Tahoma, Arial, system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(96,165,250,.18), transparent 60%),
+        radial-gradient(1000px 600px at 90% 20%, rgba(94,234,212,.14), transparent 55%),
+        radial-gradient(900px 600px at 40% 90%, rgba(251,191,36,.12), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app{
+      width:min(1120px, 100%);
+      padding:
+        calc(14px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(14px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
+      display:grid;
+      gap:12px;
+      grid-template-rows:auto 1fr auto;
+    }
+
+    header{
+      display:flex; gap:12px;
+      align-items:center; justify-content:space-between;
+      padding:14px 14px;
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(18,32,66,.8), rgba(15,26,46,.75));
+      box-shadow: var(--shadow);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(94,234,212,.9), rgba(96,165,250,.9));
+      display:grid; place-items:center;
+      color:#06101f; font-weight:900;
+      flex:0 0 auto;
+    }
+    .brand .txt{min-width:0}
+    .brand h1{margin:0;font-size:15px;line-height:1.25}
+    .brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .pill{
+      display:flex; gap:8px; align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text);font-weight:900}
+
+    .btn{
+      border:0; cursor:pointer;
+      color:var(--text);
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:900;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      transition: transform .08s ease, background .2s ease, opacity .2s ease;
+      user-select:none;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(94,234,212,.92), rgba(96,165,250,.92));
+      color:#06101f; border:0;
+    }
+    .btn.warn{
+      background: rgba(251,191,36,.14);
+      border:1px solid rgba(251,191,36,.35);
+      color:#fff7df;
+    }
+    .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+    main{
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:12px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr;}
+      header{flex-direction:column;align-items:stretch}
+      .top-actions{justify-content:space-between}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,32,66,.7), rgba(15,26,46,.7));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px;
+      display:flex; gap:10px;
+      justify-content:space-between; align-items:center;
+      border-bottom:1px solid rgba(255,255,255,.07);
+      background: rgba(255,255,255,.03);
+    }
+    .card .hd h2{margin:0;font-size:14px}
+    .card .bd{padding:14px 14px}
+
+    .grid{display:grid;gap:10px}
+    .grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width: 420px){ .grade-grid{grid-template-columns:1fr} }
+
+    .tile{
+      padding:14px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      text-align:right;
+    }
+    .tile:hover{background: rgba(255,255,255,.08)}
+    .tile:active{transform: translateY(1px)}
+    .tile .t1{font-weight:1000;font-size:13px;margin:0 0 2px}
+    .tile .t2{margin:0;font-size:12px;color:var(--muted)}
+    .tile.selected{
+      border-color: rgba(94,234,212,.55);
+      background: rgba(94,234,212,.08);
+      box-shadow: 0 10px 26px rgba(94,234,212,.10);
+    }
+
+    .stage-wrap{
+      max-height: 380px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .stage-list .tile{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+    .badge{
+      font-size:11px;
+      padding:6px 9px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .badge.ok{border-color: rgba(52,211,153,.38);background: rgba(52,211,153,.10);color:#d7fff2}
+    .badge.lock{border-color: rgba(169,182,214,.22);background: rgba(169,182,214,.06)}
+    .badge.play{border-color: rgba(96,165,250,.35);background: rgba(96,165,250,.10);color:#e6f0ff}
+    .badge.test{border-color: rgba(251,191,36,.35);background: rgba(251,191,36,.10);color:#fff7df}
+
+    .game{display:grid;grid-template-rows:auto auto 1fr auto;gap:12px}
+    .progress{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .bar{
+      flex:1; min-width:160px; height:12px;
+      background: rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .bar > div{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(94,234,212,.95), rgba(96,165,250,.95));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+    .status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .hearts{
+      display:flex; gap:6px; align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      font-size:12px;
+    }
+    .heart{width:10px;height:10px;border-radius:3px;background: rgba(251,113,133,.95)}
+    .heart.off{opacity:.25}
+
+    .lesson{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding:12px 12px;
+      display:none;
+    }
+    .lesson .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .lesson h3{margin:0;font-size:13px}
+    .lesson .mini{font-size:12px;color:var(--muted)}
+    .lesson .rule{margin:0 0 10px;font-size:13px;line-height:1.7}
+    .lesson .ex{
+      margin:0;color:var(--muted);font-size:12px;line-height:1.7;
+      direction:ltr;text-align:left;white-space:pre-line;
+    }
+    .lesson.hidden .rule, .lesson.hidden .ex{display:none}
+
+    .qbox{
+      padding:14px 14px;
+      border-radius:var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .qmeta{
+      display:flex;justify-content:space-between;align-items:center;
+      gap:10px;flex-wrap:wrap;
+      color:var(--muted);font-size:12px;margin-bottom:8px;
+    }
+    .qtext{
+      margin:0;font-size:18px;line-height:1.6;
+      direction:ltr;text-align:left;word-break:break-word;
+    }
+    .prompt{
+      margin:10px 0 0;font-size:12px;color:var(--muted);
+      direction:ltr;text-align:left;
+    }
+
+    .choices{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;margin-top:12px;
+    }
+    @media (max-width: 520px){ .choices{grid-template-columns:1fr} }
+
+    .choice{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;
+      padding:14px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      transition: background .2s ease, transform .08s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .choice:hover{background: rgba(255,255,255,.08)}
+    .choice:active{transform: translateY(1px)}
+    .choice .en{font-weight:1000;font-size:15px;direction:ltr;text-align:left;flex:1}
+    .choice .tag{
+      font-size:11px;color:var(--muted);
+      padding:6px 8px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.10);
+      white-space:nowrap;
+    }
+    .choice.correct{border-color: rgba(52,211,153,.55);background: rgba(52,211,153,.12)}
+    .choice.wrong{border-color: rgba(251,113,133,.55);background: rgba(251,113,133,.12)}
+
+    .feedback{
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      font-size:13px; line-height:1.7;
+      display:none;
+      white-space:pre-line;
+    }
+    .feedback .small{color:var(--muted);font-size:12px;margin-top:6px}
+    .feedback.ok{border-color: rgba(52,211,153,.40);background: rgba(52,211,153,.10);display:block}
+    .feedback.bad{border-color: rgba(251,113,133,.40);background: rgba(251,113,133,.10);display:block}
+
+    .footer-actions{
+      display:flex;gap:10px;flex-wrap:wrap;
+      justify-content:space-between;align-items:center;
+    }
+    @media (max-width: 520px){
+      .footer-actions{flex-direction:column;align-items:stretch}
+      .footer-actions > div{width:100%}
+      .footer-actions button, .footer-actions a.btn{width:100%}
+    }
+
+    .hint{color:var(--muted);font-size:12px;line-height:1.6}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 2px}
+
+    .toast{
+      position:fixed; bottom:16px; left:16px; right:16px;
+      display:flex; justify-content:center;
+      pointer-events:none; z-index:50;
+    }
+    .toast > div{
+      pointer-events:auto;
+      width:min(780px, 100%);
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,30,.85);
+      backdrop-filter: blur(10px);
+      padding:12px 14px;
+      box-shadow: var(--shadow);
+      display:flex; justify-content:space-between; align-items:flex-start;
+      gap:12px;
+      transform: translateY(12px);
+      opacity:0;
+      transition: all .25s ease;
+    }
+    .toast.show > div{ transform: translateY(0); opacity:1; }
+    .toast .msg{ font-size:13px; line-height:1.7; }
+    .toast .x{ pointer-events:auto; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">EN</div>
+        <div class="txt">
+          <h1 id="appTitle">...</h1>
+          <p id="appSub">...</p>
+        </div>
+      </div>
+
+      <!-- الجهة المقابلة لزر EN -->
+      <div class="top-actions">
+        <!-- زر مكتب التفوق (فيسبوك) -->
+        <!-- ملاحظة: فتحناه في نفس الصفحة حتى يشتغل على كروم الهاتف -->
+        <a class="btn" id="btnFacebook"
+           href="https://www.facebook.com/share/1C8BbMTxnX/"
+           rel="noopener">...</a>
+
+        <!-- رقم الهاتف ظاهر + زر اتصال -->
+        <div class="pill"><span id="lblPhone">...</span> <b id="uiPhone">07701246690</b></div>
+        <a class="btn primary" id="btnCall" href="tel:07701246690">...</a>
+
+        <div class="pill"><span id="lblGrade">...</span> <b id="uiGradeName">—</b></div>
+        <div class="pill"><span id="lblStage">...</span> <b id="uiStageName">—</b></div>
+        <button class="btn" id="btnResetProgress">...</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT -->
+      <section class="card">
+        <div class="hd">
+          <h2 id="selectTitle">...</h2>
+          <span class="badge" id="saveBadge">...</span>
+        </div>
+
+        <div class="bd grid">
+          <div class="hint" id="selectHint">...</div>
+          <div class="grid grade-grid" id="gradeGrid"></div>
+
+          <div class="stage-wrap">
+            <div class="grid stage-list" id="stageList"></div>
+          </div>
+
+          <div class="footer-actions">
+            <button class="btn primary" id="btnStart">...</button>
+            <button class="btn" id="btnBack">...</button>
+          </div>
+
+          <div class="hint" id="triesHint">...</div>
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <section class="card">
+        <div class="hd">
+          <h2 id="playArea">...</h2>
+          <div class="pill"><span id="lblScore">...</span> <b id="uiScore">0</b></div>
+        </div>
+
+        <div class="bd game">
+          <div class="progress">
+            <div class="bar"><div id="uiBar"></div></div>
+            <div class="status">
+              <div class="pill"><span id="lblQ">...</span> <b id="uiQIndex">0</b>/<span id="uiQTotal">0</span></div>
+              <div class="hearts">
+                <span id="lblTries" style="color:var(--muted);font-size:12px">...</span>
+                <div class="heart" id="h1"></div>
+                <div class="heart" id="h2"></div>
+                <div class="heart" id="h3"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lesson" id="lessonBox">
+            <div class="row">
+              <div>
+                <h3 id="lessonTitle">Lesson</h3>
+                <div class="mini" id="lessonTopic">—</div>
+              </div>
+              <button class="btn" id="btnToggleLesson">Hide</button>
+            </div>
+            <p class="rule" id="lessonRule"></p>
+            <p class="ex" id="lessonExamples"></p>
+          </div>
+
+          <div class="qbox">
+            <div class="qmeta">
+              <div id="uiTopic">—</div>
+              <div id="uiAttempts">—</div>
+            </div>
+            <p class="qtext" id="uiQuestionText">Select grade & stage then Start.</p>
+            <p class="prompt" id="uiPrompt"></p>
+            <div class="choices" id="choices"></div>
+          </div>
+
+          <div class="feedback" id="feedback"></div>
+
+          <div class="footer-actions">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn warn" id="btnChangeQ" disabled>Change Question</button>
+              <button class="btn" id="btnNext" disabled>Next</button>
+            </div>
+            <div class="hint" id="goalHint">...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="footNote">—</footer>
+
+    <div class="toast" id="toast">
+      <div>
+        <div class="msg" id="toastMsg"></div>
+        <button class="btn x" id="toastX">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Arabic UI strings (ASCII safe via \\uXXXX)
+   ========================= */
+const AR = {
+  appTitle: "\u0644\u0639\u0628\u0629 \u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0644\u0642\u0648\u0627\u0639\u062f \u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u0644\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a \u0641\u064a \u0627\u0644\u0639\u0631\u0627\u0642",
+  appSub: "\u0648\u0627\u062c\u0647\u0629 \u0639\u0631\u0628\u064a\u0629 \u2705 \u0648\u0627\u0633\u0626\u0644\u0629 \u0628\u0627\u0644\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u2705 \u0645\u0631\u0627\u062d\u0644 \u0643\u062b\u064a\u0631\u0629 \u0648\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645",
+
+  gradeLbl: "\u0627\u0644\u0635\u0641:",
+  stageLbl: "\u0627\u0644\u0645\u0631\u062d\u0644\u0629:",
+  phoneLbl: "\u0627\u0644\u0647\u0627\u062a\u0641:",
+  reset: "\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637",
+  selectTitle: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0635\u0641 \u0648\u0627\u0644\u0645\u0631\u062d\u0644\u0629",
+  selectHint: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0635\u0641 \u062b\u0645 \u0627\u062e\u062a\u0631 \u0645\u0631\u062d\u0644\u0629. \u0633\u062a\u0646\u0641\u062a\u062d \u0627\u0644\u0645\u0631\u0627\u062d\u0644 \u0628\u0627\u0644\u062a\u062f\u0631\u064a\u062c \u0628\u0639\u062f \u0627\u0644\u0625\u0646\u062c\u0627\u0632.",
+  start: "\u0627\u0628\u062f\u0623 / \u0627\u0633\u062a\u0645\u0631",
+  back: "\u0631\u062c\u0648\u0639",
+  triesHint: "\u2728 \u0628\u0639\u062f 3 \u0645\u062d\u0627\u0648\u0644\u0627\u062a \u062e\u0627\u0637\u0626\u0629 \u064a\u0638\u0647\u0631 \u0632\u0631 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0633\u0624\u0627\u0644.",
+
+  playArea: "\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0644\u0639\u0628",
+  score: "\u0627\u0644\u0646\u0642\u0627\u0637:",
+  q: "\u0633\u0624\u0627\u0644:",
+  tries: "\u0645\u062d\u0627\u0648\u0644\u0627\u062a:",
+  changeQ: "\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0633\u0624\u0627\u0644",
+  next: "\u0627\u0644\u062a\u0627\u0644\u064a",
+  goalPrefix: "\u2705 \u0627\u0644\u0647\u062f\u0641: \u0623\u062c\u0628 \u0635\u062d\u064a\u062d\u0627\u064b \u0639\u0644\u0649",
+  goalSuffix: "\u0623\u0633\u0626\u0644\u0629 \u0644\u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0645\u0631\u062d\u0644\u0629.",
+
+  savedAuto: "\u0645\u062d\u0641\u0648\u0638 \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b",
+  savedOk: "\u062a\u0645 \u0627\u0644\u062d\u0641\u0638 \u2705",
+  completed: "\u0645\u0643\u062a\u0645\u0644\u0629 \u2705",
+  locked: "\u0645\u0642\u0641\u0648\u0644\u0629 \uD83D\uDD12",
+  open: "\u0645\u062a\u0627\u062d\u0629 \u25B6",
+  test: "\u0627\u062e\u062a\u0628\u0627\u0631 \uD83C\uDFC1",
+  attemptFmt: (a)=>"\u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629: " + a + " / 3",
+  correct: "\u0625\u062c\u0627\u0628\u0629 \u0635\u062d\u064a\u062d\u0629!",
+  wrong: "\u0625\u062c\u0627\u0628\u0629 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.",
+  three: "\u062b\u0644\u0627\u062b \u0645\u062d\u0627\u0648\u0644\u0627\u062a! \u064a\u0645\u0643\u0646\u0643 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0622\u0646.",
+  explain: "\u0634\u0631\u062d \u0633\u0631\u064a\u0639:",
+  tip: "\u062a\u0644\u0645\u064a\u062d:",
+  ready: "\u062c\u0627\u0647\u0632! \u0627\u0636\u063a\u0637 \u0627\u0628\u062f\u0623 \u0644\u0644\u0628\u062f\u0621.",
+  pickFirst: "\u0627\u062e\u062a\u0631 \u0627\u0644\u0635\u0641 \u0648\u0627\u0644\u0645\u0631\u062d\u0644\u0629 \u0623\u0648\u0644\u0627\u064b.",
+  changed: "\u062a\u0645 \u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0633\u0624\u0627\u0644 \u2705",
+  finished: "\u0623\u062d\u0633\u0646\u062a! \u0623\u0646\u0647\u064a\u062a \u0627\u0644\u0645\u0631\u062d\u0644\u0629",
+  yourScore: "\u0646\u062a\u064a\u062c\u062a\u0643:",
+  lesson: "\u0634\u0631\u062d \u0627\u0644\u062f\u0631\u0633",
+  examples: "\u0623\u0645\u062b\u0644\u0629",
+  hideLesson: "\u0625\u062e\u0641\u0627\u0621",
+  showLesson: "\u0625\u0638\u0647\u0627\u0631",
+
+  /* ✅ التعديل المطلوب: اسم الزر */
+  fbBtn: "\u0645\u0643\u062a\u0628 \u0627\u0644\u062a\u0641\u0648\u0642",
+  callBtn: "\u0627\u062a\u0635\u0644 \u0627\u0644\u0622\u0646 \uD83D\uDCDE 07701246690"
+};
+
+/* =========================
+   Curriculum: 10 stages per grade (1-6)
+   ========================= */
+const CUR = {
+  1: { name_ar:"\u0627\u0644\u0623\u0648\u0644 \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) to be (am/is/are)", topic_ar:"am / is / are", gen:"toBe",
+      rule_ar:"\u0645\u0639 I \u0646\u0633\u062a\u062e\u062f\u0645 am. \u0645\u0639 He/She/It \u0646\u0633\u062a\u062e\u062f\u0645 is. \u0645\u0639 You/We/They \u0646\u0633\u062a\u062e\u062f\u0645 are.",
+      examples:["I am a pupil.","He is happy.","They are friends.","We are in class.","It is a cat."] },
+    { title_ar:"2) a / an", topic_ar:"a vs an", gen:"aAn",
+      rule_ar:"a \u0642\u0628\u0644 \u0635\u0648\u062a \u0633\u0627\u0643\u0646. an \u0642\u0628\u0644 \u0635\u0648\u062a \u0645\u062a\u062d\u0631\u0643.",
+      examples:["a book","a pen","an apple","an umbrella","an egg"] },
+    { title_ar:"3) Pronouns", topic_ar:"I/You/He/She/We/They/It", gen:"pronouns",
+      rule_ar:"\u0636\u0645\u0627\u0626\u0631 \u0634\u062e\u0635\u064a\u0629: I \u0623\u0646\u0627, You \u0623\u0646\u062a, He \u0647\u0648, She \u0647\u064a, We \u0646\u062d\u0646, They \u0647\u0645, It \u0644\u0644\u0634\u064a\u0621/\u0627\u0644\u062d\u064a\u0648\u0627\u0646.",
+      examples:["He is Ali.","She is Sara.","It is a pen.","We are friends."] },
+    { title_ar:"4) Colors & adjectives", topic_ar:"big/small/red/blue", gen:"adjectivesEasy",
+      rule_ar:"\u0627\u0644\u0635\u0641\u0629 \u062a\u0623\u062a\u064a \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u0645: a red pen, a big car.",
+      examples:["a red bag","a big book","a small cat","a blue pen"] },
+    { title_ar:"5) Plural (s)", topic_ar:"cat -> cats", gen:"pluralBasic",
+      rule_ar:"\u0644\u062c\u0645\u0639 \u0627\u0644\u0643\u0644\u0645\u0629 \u0646\u0636\u064a\u0641 s \u063a\u0627\u0644\u0628\u0627\u064b.",
+      examples:["cat -> cats","book -> books","pen -> pens","car -> cars"] },
+    { title_ar:"6) Numbers in sentences", topic_ar:"one/two/three", gen:"numbersEasy",
+      rule_ar:"\u0627\u0633\u062a\u0639\u0645\u0644 \u0627\u0644\u0639\u062f\u062f \u0645\u0639 \u0627\u0644\u062c\u0645\u0639: two books, three pens.",
+      examples:["two books","three pens","five cars"] },
+    { title_ar:"7) this/that", topic_ar:"near/far (one)", gen:"thisThatEasy",
+      rule_ar:"This \u0642\u0631\u064a\u0628 \u0645\u0641\u0631\u062f. That \u0628\u0639\u064a\u062f \u0645\u0641\u0631\u062f.",
+      examples:["This is a pen.","That is a car."] },
+    { title_ar:"8) Yes/No short answers", topic_ar:"Yes, I am / No, I am not", gen:"shortAnswersToBe",
+      rule_ar:"\u0625\u062c\u0627\u0628\u0629 \u0642\u0635\u064a\u0631\u0629: Are you ...? Yes, I am. / No, I am not.",
+      examples:["Are you a pupil? Yes, I am.","Is he happy? No, he isn't."] },
+    { title_ar:"9) Prepositions (in/on)", topic_ar:"in / on", gen:"prepositionsInOn",
+      rule_ar:"in = \u062f\u0627\u062e\u0644. on = \u0639\u0644\u0649.",
+      examples:["The book is in the bag.","The pen is on the table."] },
+    { title_ar:"10) Final Test (mix)", topic_ar:"Mixed review", gen:"finalMix1", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0646\u0647\u0627\u0626\u064a \u064a\u062c\u0645\u0639 \u0645\u0646 \u0627\u0644\u0645\u0631\u0627\u062d\u0644 \u0627\u0644\u0633\u0627\u0628\u0642\u0629.",
+      examples:["to be","a/an","plural","this/that"] },
+  ]},
+
+  2: { name_ar:"\u0627\u0644\u062b\u0627\u0646\u064a \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) Plural rules (es/ies)", topic_ar:"boxes / babies", gen:"pluralRules",
+      rule_ar:"\u0628\u0639\u0636 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0646\u0636\u064a\u0641 es (box->boxes). \u0625\u0630\u0627 \u0627\u0646\u062a\u0647\u062a \u0628 y \u0642\u0628\u0644\u0647\u0627 \u0633\u0627\u0643\u0646: baby->babies.",
+      examples:["box->boxes","bus->buses","baby->babies","watch->watches"] },
+    { title_ar:"2) this/that/these/those", topic_ar:"near/far + plural", gen:"demonstratives",
+      rule_ar:"This/That \u0645\u0641\u0631\u062f. These/Those \u062c\u0645\u0639. near=This/These, far=That/Those.",
+      examples:["These are books.","Those are cars.","This is a pen.","That is a house."] },
+    { title_ar:"3) have/has", topic_ar:"I have / He has", gen:"haveHas",
+      rule_ar:"I/You/We/They \u2192 have. He/She/It \u2192 has.",
+      examples:["I have a book.","She has a bag.","They have pens."] },
+    { title_ar:"4) can/can't", topic_ar:"ability", gen:"canCant",
+      rule_ar:"can \u0644\u0644\u0642\u062f\u0631\u0629. can't \u0644\u0644\u0646\u0641\u064a.",
+      examples:["I can swim.","He can't fly."] },
+    { title_ar:"5) Prepositions (place)", topic_ar:"in/on/under/next to", gen:"prepositionsPlace",
+      rule_ar:"\u0643\u0644\u0645\u0627\u062a \u0645\u0643\u0627\u0646: in, on, under, next to.",
+      examples:["The ball is under the chair.","The cat is in the box."] },
+    { title_ar:"6) Imperatives", topic_ar:"Open/Close/Sit down", gen:"imperatives",
+      rule_ar:"\u0623\u0648\u0627\u0645\u0631 \u0645\u0628\u0633\u0637\u0629 \u0628\u062f\u0648\u0646 \u0641\u0627\u0639\u0644: Open the door. Sit down.",
+      examples:["Open your book.","Close the door.","Stand up.","Sit down."] },
+    { title_ar:"7) Possessive adjectives", topic_ar:"my/your/his/her/our/their", gen:"possessiveAdj",
+      rule_ar:"\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0644\u0643\u064a\u0629 \u062a\u0623\u062a\u064a \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u0645: my book, his bag.",
+      examples:["my book","your pen","his bag","her dress","their car"] },
+    { title_ar:"8) There is/are (easy)", topic_ar:"There is a... / There are...", gen:"thereIsAre",
+      rule_ar:"There is \u0645\u0641\u0631\u062f. There are \u062c\u0645\u0639.",
+      examples:["There is a book.","There are two books."] },
+    { title_ar:"9) Days & time (at/on/in)", topic_ar:"at 7 / on Monday / in June", gen:"prepositionsTime",
+      rule_ar:"at \u0644\u0644\u0633\u0627\u0639\u0629. on \u0644\u0644\u064a\u0648\u0645. in \u0644\u0644\u0634\u0647\u0631/\u0627\u0644\u0633\u0646\u0629.",
+      examples:["at 7 o'clock","on Monday","in June","in 2026"] },
+    { title_ar:"10) Final Test (mix)", topic_ar:"Mixed review", gen:"finalMix2", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0646\u0647\u0627\u0626\u064a \u0645\u062e\u062a\u0644\u0637 \u0644\u0644\u0635\u0641 \u0627\u0644\u062b\u0627\u0646\u064a.",
+      examples:["plural","this/these","have/has","can/can't"] },
+  ]},
+
+  3: { name_ar:"\u0627\u0644\u062b\u0627\u0644\u062b \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) Simple Present (verbs)", topic_ar:"play/plays", gen:"simplePresent",
+      rule_ar:"\u0641\u064a \u0627\u0644\u0645\u0636\u0627\u0631\u0639 \u0627\u0644\u0628\u0633\u064a\u0637: He/She/It \u0646\u0636\u064a\u0641 s \u0644\u0644\u0641\u0639\u0644.",
+      examples:["He plays.","She reads.","They play.","I read."] },
+    { title_ar:"2) Do/Does questions", topic_ar:"Do you...? Does he...?", gen:"doDoesQ",
+      rule_ar:"Do \u0645\u0639 I/You/We/They. Does \u0645\u0639 He/She/It.",
+      examples:["Do you like apples?","Does he play football?"] },
+    { title_ar:"3) Don't/Doesn't", topic_ar:"negatives", gen:"dontDoesnt",
+      rule_ar:"don't \u0645\u0639 I/You/We/They. doesn't \u0645\u0639 He/She/It.",
+      examples:["I don't like tea.","She doesn't like tea."] },
+    { title_ar:"4) There is/are", topic_ar:"in class", gen:"thereIsAre",
+      rule_ar:"There is \u0645\u0641\u0631\u062f. There are \u062c\u0645\u0639.",
+      examples:["There is a pen.","There are three pens."] },
+    { title_ar:"5) some/any", topic_ar:"basics", gen:"someAny",
+      rule_ar:"some \u0644\u0644\u062c\u0645\u0644 \u0627\u0644\u0645\u062b\u0628\u062a\u0629. any \u0644\u0644\u0633\u0624\u0627\u0644/\u0627\u0644\u0646\u0641\u064a.",
+      examples:["I have some milk.","Do you have any milk?"] },
+    { title_ar:"6) Prepositions (place) review", topic_ar:"in/on/under/next to", gen:"prepositionsPlace",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 \u062d\u0631\u0648\u0641 \u0627\u0644\u0645\u0643\u0627\u0646.",
+      examples:["in the box","on the table","under the chair"] },
+    { title_ar:"7) Object pronouns", topic_ar:"me/him/her/them", gen:"objectPronouns",
+      rule_ar:"\u0636\u0645\u0627\u0626\u0631 \u0645\u0641\u0639\u0648\u0644: me/him/her/them \u0628\u0639\u062f \u0627\u0644\u0641\u0639\u0644.",
+      examples:["Give me the book.","I see him.","I help her.","I like them."] },
+    { title_ar:"8) Adverbs of frequency", topic_ar:"always/usually...", gen:"frequency",
+      rule_ar:"\u0643\u0644\u0645\u0627\u062a \u062a\u0643\u0631\u0627\u0631 \u062a\u0623\u062a\u064a \u0642\u0628\u0644 \u0627\u0644\u0641\u0639\u0644 \u063a\u0627\u0644\u0628\u0627\u064b.",
+      examples:["I always drink water.","He sometimes plays."] },
+    { title_ar:"9) Wh-questions (easy)", topic_ar:"Where/When/What/Who", gen:"whEasy",
+      rule_ar:"\u0623\u0633\u0626\u0644\u0629 \u0628\u0633\u064a\u0637\u0629: Where/When/What/Who.",
+      examples:["Where do you live?","What is this?","Who is he?"] },
+    { title_ar:"10) Final Test (mix)", topic_ar:"Mixed review", gen:"finalMix3", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0645\u062e\u062a\u0644\u0637 \u0644\u0644\u0635\u0641 \u0627\u0644\u062b\u0627\u0644\u062b.",
+      examples:["present","do/does","some/any","object pronouns"] },
+  ]},
+
+  4: { name_ar:"\u0627\u0644\u0631\u0627\u0628\u0639 \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) Present Continuous", topic_ar:"am/is/are + ing", gen:"presentCont",
+      rule_ar:"\u0627\u0644\u062d\u062f\u062b \u0627\u0644\u0622\u0646: am/is/are + verb-ing.",
+      examples:["I am reading now.","She is playing.","They are running."] },
+    { title_ar:"2) was/were", topic_ar:"past to be", gen:"wasWere",
+      rule_ar:"I/He/She/It \u2192 was, You/We/They \u2192 were.",
+      examples:["I was happy.","They were at school."] },
+    { title_ar:"3) Past time words", topic_ar:"yesterday/last week/ago", gen:"pastTimeWords",
+      rule_ar:"\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0627\u0636\u064a: yesterday, last week, two days ago.",
+      examples:["yesterday","last week","two days ago"] },
+    { title_ar:"4) Past simple (regular)", topic_ar:"play -> played", gen:"pastRegular",
+      rule_ar:"\u0644\u0644\u0645\u0627\u0636\u064a \u0627\u0644\u0628\u0633\u064a\u0637 \u0646\u0636\u064a\u0641 ed.",
+      examples:["play->played","visit->visited","clean->cleaned"] },
+    { title_ar:"5) Past simple (irregular)", topic_ar:"go->went, eat->ate", gen:"pastIrregular",
+      rule_ar:"\u0623\u0641\u0639\u0627\u0644 \u0634\u0627\u0630\u0629 \u0644\u0647\u0627 \u0645\u0627\u0636\u064a \u062e\u0627\u0635.",
+      examples:["go->went","eat->ate","see->saw","buy->bought"] },
+    { title_ar:"6) Past negatives (didn't)", topic_ar:"didn't + verb", gen:"didnt",
+      rule_ar:"\u0627\u0644\u0646\u0641\u064a \u0641\u064a \u0627\u0644\u0645\u0627\u0636\u064a: didn't + base verb.",
+      examples:["I didn't go.","He didn't play."] },
+    { title_ar:"7) Past questions (Did...?)", topic_ar:"Did + subject", gen:"didQuestions",
+      rule_ar:"\u0633\u0624\u0627\u0644 \u0641\u064a \u0627\u0644\u0645\u0627\u0636\u064a: Did + subject + base verb?",
+      examples:["Did you go?","Did he play?"] },
+    { title_ar:"8) Prepositions of time (at/on/in)", topic_ar:"time", gen:"prepositionsTime",
+      rule_ar:"at \u0644\u0644\u0633\u0627\u0639\u0629, on \u0644\u0644\u064a\u0648\u0645, in \u0644\u0644\u0634\u0647\u0631/\u0627\u0644\u0633\u0646\u0629.",
+      examples:["at 7","on Monday","in June"] },
+    { title_ar:"9) Comparatives (easy)", topic_ar:"bigger/taller", gen:"comparatives",
+      rule_ar:"\u0645\u0642\u0627\u0631\u0646\u0629: adj+er \u0623\u0648 more + adj.",
+      examples:["tall->taller","big->bigger","more interesting"] },
+    { title_ar:"10) Final Test (mix)", topic_ar:"Mixed review", gen:"finalMix4", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0645\u062e\u062a\u0644\u0637 \u0644\u0644\u0635\u0641 \u0627\u0644\u0631\u0627\u0628\u0639.",
+      examples:["was/were","past","didn't","did?","comparative"] },
+  ]},
+
+  5: { name_ar:"\u0627\u0644\u062e\u0627\u0645\u0633 \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) Superlatives", topic_ar:"the biggest / the most...", gen:"superlatives",
+      rule_ar:"\u0627\u0644\u062a\u0641\u0636\u064a\u0644: adj+est \u0623\u0648 most + adj.",
+      examples:["tallest","fastest","most interesting"] },
+    { title_ar:"2) Future (going to)", topic_ar:"am/is/are going to", gen:"goingTo",
+      rule_ar:"\u0644\u0644\u062e\u0637\u0637: am/is/are + going to + verb.",
+      examples:["I am going to study.","They are going to play."] },
+    { title_ar:"3) Future (will)", topic_ar:"will + verb", gen:"willFuture",
+      rule_ar:"\u0644\u0644\u0648\u0639\u062f/\u0642\u0631\u0627\u0631 \u0633\u0631\u064a\u0639: will + verb.",
+      examples:["I will help you.","It will rain."] },
+    { title_ar:"4) Countable/Uncountable", topic_ar:"many/much", gen:"countableUncountable",
+      rule_ar:"many \u0644\u0644\u0645\u0639\u062f\u0648\u062f. much \u0644\u063a\u064a\u0631 \u0627\u0644\u0645\u0639\u062f\u0648\u062f.",
+      examples:["many apples","much water","some milk"] },
+    { title_ar:"5) must/mustn't", topic_ar:"rules", gen:"must",
+      rule_ar:"must \u0648\u0627\u062c\u0628. mustn't \u0645\u0645\u0646\u0648\u0639.",
+      examples:["You must do homework.","You mustn't run."] },
+    { title_ar:"6) should/shouldn't", topic_ar:"advice", gen:"should",
+      rule_ar:"should \u0646\u0635\u064a\u062d\u0629. shouldn't \u0646\u0635\u064a\u062d\u0629 \u0628\u062a\u0631\u0643 \u0634\u064a\u0621.",
+      examples:["You should sleep early.","You shouldn't eat too much candy."] },
+    { title_ar:"7) Past review (mixed)", topic_ar:"regular/irregular", gen:"pastMix",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0645\u0627\u0636\u064a \u0645\u062e\u062a\u0644\u0637.",
+      examples:["played","went","ate","saw"] },
+    { title_ar:"8) Present vs Continuous", topic_ar:"habit vs now", gen:"presentVsCont",
+      rule_ar:"\u0639\u0627\u062f\u0629: Simple Present. \u0627\u0644\u0622\u0646: Present Continuous.",
+      examples:["I play. / I am playing now."] },
+    { title_ar:"9) Wh-questions (more)", topic_ar:"What/Where/When/Why/How", gen:"wh",
+      rule_ar:"Wh + do/does/did + subject + verb.",
+      examples:["Where do you live?","When did you go?","Why do you study?"] },
+    { title_ar:"10) Final Test (mix)", topic_ar:"Mixed review", gen:"finalMix5", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0645\u062e\u062a\u0644\u0637 \u0644\u0644\u0635\u0641 \u0627\u0644\u062e\u0627\u0645\u0633.",
+      examples:["future","modals","countable","past"] },
+  ]},
+
+  6: { name_ar:"\u0627\u0644\u0633\u0627\u062f\u0633 \u0627\u0644\u0627\u0628\u062a\u062f\u0627\u0626\u064a", stages: [
+    { title_ar:"1) Revision (to be / have)", topic_ar:"am/is/are + have/has", gen:"revToBeHave",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 to be \u0648 have/has.",
+      examples:["He is...","They are...","She has..."] },
+    { title_ar:"2) Revision (present)", topic_ar:"do/does + verbs", gen:"revPresent",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0645\u0636\u0627\u0631\u0639 \u0648 do/does.",
+      examples:["He plays.","Do you like...?"] },
+    { title_ar:"3) Revision (past)", topic_ar:"was/were + did", gen:"revPast",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0645\u0627\u0636\u064a: was/were \u0648 did/didn't.",
+      examples:["They were...","Did you go?","I didn't play."] },
+    { title_ar:"4) Future (will vs going to)", topic_ar:"difference", gen:"willVsGoingTo",
+      rule_ar:"going to \u0644\u0644\u062e\u0637\u0629. will \u0644\u0644\u0642\u0631\u0627\u0631 \u0627\u0644\u0633\u0631\u064a\u0639/\u0627\u0644\u0648\u0639\u062f.",
+      examples:["I am going to study.","I will help you."] },
+    { title_ar:"5) Comparatives & Superlatives", topic_ar:"taller / tallest", gen:"compSuperMix",
+      rule_ar:"\u0645\u0642\u0627\u0631\u0646\u0629 \u0648\u062a\u0641\u0636\u064a\u0644.",
+      examples:["taller","the tallest","more interesting","the most interesting"] },
+    { title_ar:"6) Modal verbs review", topic_ar:"can/must/should", gen:"modalsMix",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 can/must/should.",
+      examples:["can","must","should"] },
+    { title_ar:"7) Prepositions review", topic_ar:"place + time", gen:"prepositionsMix",
+      rule_ar:"\u0645\u0631\u0627\u062c\u0639\u0629 \u062d\u0631\u0648\u0641 \u0627\u0644\u062c\u0631 \u0645\u0643\u0627\u0646/\u0632\u0645\u0646.",
+      examples:["in/on/under/next to","at/on/in"] },
+    { title_ar:"8) Mixed grammar 1", topic_ar:"random", gen:"bigMixA",
+      rule_ar:"\u062a\u062f\u0631\u064a\u0628 \u0645\u062e\u062a\u0644\u0637.",
+      examples:["mixed"] },
+    { title_ar:"9) Mixed grammar 2", topic_ar:"random", gen:"bigMixB",
+      rule_ar:"\u062a\u062f\u0631\u064a\u0628 \u0645\u062e\u062a\u0644\u0637 \u0623\u0635\u0639\u0628 \u0642\u0644\u064a\u0644\u0627\u064b.",
+      examples:["mixed"] },
+    { title_ar:"10) Final Exam (Full)", topic_ar:"full mix", gen:"finalMix6", isTest:true,
+      rule_ar:"\u0627\u062e\u062a\u0628\u0627\u0631 \u0646\u0647\u0627\u0626\u064a \u0634\u0627\u0645\u0644.",
+      examples:["all topics"] },
+  ]}
+};
+
+/* =========================
+   Generators (questions in English)
+   ========================= */
+function q(text, options, answerIndex, explain_ar){ return {text, options, answerIndex, explain_ar}; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const GEN = {
+  toBe(){
+    const subs=[{s:"I",v:"am"},{s:"You",v:"are"},{s:"We",v:"are"},{s:"They",v:"are"},{s:"He",v:"is"},{s:"She",v:"is"},{s:"It",v:"is"}];
+    const tails=["a pupil","happy","in class","a teacher","fine","at home","ready","sad","a student"];
+    const opts=["am","is","are","be"];
+    const out=[];
+    for(let i=0;i<40;i++){
+      const x=pick(subs), t=pick(tails);
+      out.push(q(`${x.s} ___ ${t}.`, opts, opts.indexOf(x.v), `${AR.explain} ${x.s} \u2192 ${x.v}`));
+    }
+    return out;
+  },
+  aAn(){
+    const vowels=["apple","orange","umbrella","egg","elephant","engineer","hour","ice cream"];
+    const cons=["book","pen","car","bag","teacher","pupil","cat","dog","ball","chair"];
+    const out=[];
+    for(let i=0;i<25;i++){
+      const w=pick(vowels);
+      out.push(q(`I have ___ ${w}.`, ["a","an","the","no article"], 1, `${AR.explain} ${w} \u2192 an`));
+    }
+    for(let i=0;i<25;i++){
+      const w=pick(cons);
+      out.push(q(`This is ___ ${w}.`, ["a","an","the","no article"], 0, `${AR.explain} ${w} \u2192 a`));
+    }
+    return out;
+  },
+  pronouns(){
+    const options=["I","You","He","She","We","They","It"];
+    const items=[
+      {hint:"Ali (boy)", ans:"He"},
+      {hint:"Sara (girl)", ans:"She"},
+      {hint:"My friends", ans:"They"},
+      {hint:"My mother and I", ans:"We"},
+      {hint:"My pen (thing)", ans:"It"},
+      {hint:"You and your friend", ans:"You"},
+      {hint:"I", ans:"I"},
+    ];
+    const frames=["___ am happy.","___ are in class.","___ is my friend.","___ has a bag.","___ can run."];
+    const out=[];
+    for(let i=0;i<45;i++){
+      const it=pick(items);
+      const fr=pick(frames);
+      out.push(q(`${it.hint}: ${fr}`, options, options.indexOf(it.ans), `${AR.tip} ${it.hint} \u2192 ${it.ans}`));
+    }
+    return out;
+  },
+  adjectivesEasy(){
+    const colors=["red","blue","green","yellow","black","white"];
+    const adjs=["big","small","happy","sad","new","old"];
+    const nouns=["bag","book","pen","car","cat","ball"];
+    const out=[];
+    for(let i=0;i<40;i++){
+      const a = Math.random()<0.5 ? pick(colors) : pick(adjs);
+      const n = pick(nouns);
+      const correct = `${a} ${n}`;
+      const wrong1 = `${n} ${a}`;
+      const wrong2 = `${a} ${n}s`;
+      const wrong3 = `${a}-${n}`;
+      const opts = shuffle([correct, wrong1, wrong2, wrong3]);
+      out.push(q(`Choose the correct phrase: "a ___"`, opts, opts.indexOf(correct), `${AR.explain} adjective \u0642\u0628\u0644 noun: a ${a} ${n}`));
+    }
+    return out;
+  },
+  pluralBasic(){
+    const words=[{s:"cat",p:"cats"},{s:"dog",p:"dogs"},{s:"book",p:"books"},{s:"pen",p:"pens"},{s:"car",p:"cars"},{s:"ball",p:"balls"}];
+    const out=[];
+    for(let i=0;i<45;i++){
+      const w=pick(words);
+      const opts=shuffle([w.p,w.s,w.s+"es",w.s+"'s"]);
+      out.push(q(`One ${w.s} \u2192 two ___`, opts, opts.indexOf(w.p), `${AR.explain} ${w.s} \u2192 ${w.p}`));
+    }
+    return out;
+  },
+  numbersEasy(){
+    const nums=[2,3,4,5,6,7,8,9];
+    const words=[{s:"book",p:"books"},{s:"pen",p:"pens"},{s:"car",p:"cars"},{s:"apple",p:"apples"},{s:"chair",p:"chairs"}];
+    const out=[];
+    for(let i=0;i<40;i++){
+      const n=pick(nums), w=pick(words);
+      const correct = `${n} ${w.p}`;
+      const wrong1 = `${n} ${w.s}`;
+      const wrong2 = `${n} ${w.s}s`;
+      const wrong3 = `${n} ${w.p}es`;
+      const opts=shuffle([correct, wrong1, wrong2, wrong3]);
+      out.push(q(`Choose the correct phrase:`, opts, opts.indexOf(correct), `${AR.explain} \u0628\u0639\u062f \u0627\u0644\u0639\u062f\u062f \u0646\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u062c\u0645\u0639`));
+    }
+    return out;
+  },
+  thisThatEasy(){
+    const opts=["This","That","These","Those"];
+    const out=[];
+    const nouns=["pen","book","car","house","bag"];
+    for(let i=0;i<40;i++){
+      const near = Math.random()<0.5;
+      const a = near ? "This" : "That";
+      const n = pick(nouns);
+      out.push(q(`___ is a ${n}. (${near?"near":"far"})`, opts, opts.indexOf(a), `${AR.explain} ${a} \u0644\u0644\u0645\u0641\u0631\u062f`));
+    }
+    return out;
+  },
+  shortAnswersToBe(){
+    const out=[];
+    const opts=["Yes, I am.","No, I am not.","Yes, he is.","No, they aren't."];
+    const qs=[
+      {q:"Are you a pupil?", a:"Yes, I am."},
+      {q:"Are you happy?", a:"Yes, I am."},
+      {q:"Are you a teacher?", a:"No, I am not."},
+      {q:"Is he happy?", a:"Yes, he is."},
+      {q:"Are they friends?", a:"No, they aren't."}
+    ];
+    for(let i=0;i<40;i++){
+      const x=pick(qs);
+      out.push(q(`${x.q}`, opts, opts.indexOf(x.a), `${AR.explain} \u0627\u062e\u062a\u0631 \u0625\u062c\u0627\u0628\u0629 \u0642\u0635\u064a\u0631\u0629 \u0645\u0646\u0627\u0633\u0628\u0629`));
+    }
+    return out;
+  },
+  prepositionsInOn(){
+    const opts=["in","on","under","next to"];
+    const items=["book","pen","ball","cat"];
+    const places=["bag","box","table","chair"];
+    const out=[];
+    for(let i=0;i<40;i++){
+      const a = Math.random()<0.5 ? "in" : "on";
+      const it=pick(items), pl=pick(places);
+      out.push(q(`The ${it} is ___ the ${pl}.`, opts, opts.indexOf(a), `${AR.explain} in=\u062f\u0627\u062e\u0644, on=\u0639\u0644\u0649`));
+    }
+    return out;
+  },
+
+  pluralRules(){
+    const list=[{s:"box",p:"boxes"},{s:"bus",p:"buses"},{s:"watch",p:"watches"},{s:"baby",p:"babies"},{s:"city",p:"cities"}];
+    const out=[];
+    for(let i=0;i<50;i++){
+      const w=pick(list);
+      const opts=shuffle([w.p,w.s,w.s+"s",w.s+"es"]);
+      out.push(q(`One ${w.s} \u2192 two ___`, opts, opts.indexOf(w.p), `${AR.explain} ${w.s} \u2192 ${w.p}`));
+    }
+    return out;
+  },
+  demonstratives(){
+    const opts=["This","That","These","Those"];
+    const cases=[
+      {near:true,many:false,a:"This",h:"near, one"},
+      {near:true,many:true,a:"These",h:"near, many"},
+      {near:false,many:false,a:"That",h:"far, one"},
+      {near:false,many:true,a:"Those",h:"far, many"},
+    ];
+    const nouns1=["pen","book","car","house","bag"];
+    const nouns2=["pens","books","cars","houses","bags"];
+    const out=[];
+    for(let i=0;i<55;i++){
+      const c=pick(cases);
+      const n=c.many?pick(nouns2):pick(nouns1);
+      const be=c.many?"are":"is";
+      out.push(q(`___ ${be} my ${n}. (${c.h})`, opts, opts.indexOf(c.a), `${AR.explain} ${c.a}`));
+    }
+    return out;
+  },
+  haveHas(){
+    const subs=[{s:"I",a:"have"},{s:"You",a:"have"},{s:"We",a:"have"},{s:"They",a:"have"},{s:"He",a:"has"},{s:"She",a:"has"},{s:"It",a:"has"}];
+    const tails=["a bag","a book","two pens","a bike","a cat","a new pencil","a small house"];
+    const opts=["have","has","having","haves"];
+    const out=[];
+    for(let i=0;i<45;i++){
+      const x=pick(subs), t=pick(tails);
+      out.push(q(`${x.s} ___ ${t}.`, opts, opts.indexOf(x.a), `${AR.explain} ${x.s} \u2192 ${x.a}`));
+    }
+    return out;
+  },
+  canCant(){
+    const opts=["can","can't","is","are"];
+    const actions=[{v:"swim",ok:true},{v:"fly",ok:false},{v:"run",ok:true},{v:"read",ok:true},{v:"jump",ok:true},{v:"drive",ok:true}];
+    const subs=["I","He","She","They","We","You"];
+    const out=[];
+    for(let i=0;i<45;i++){
+      const s=pick(subs), a=pick(actions);
+      const ans=a.ok?"can":"can't";
+      out.push(q(`${s} ___ ${a.v}.`, opts, opts.indexOf(ans), `${AR.explain} ${ans}`));
+    }
+    return out;
+  },
+  prepositionsPlace(){
+    const opts=["in","on","under","next to"];
+    const items=["book","ball","cat","pen","toy","phone"];
+    const places=["box","table","chair","desk","bag"];
+    const out=[];
+    for(let i=0;i<55;i++){
+      const a=pick(opts);
+      const it=pick(items), pl=pick(places);
+      out.push(q(`The ${it} is ___ the ${pl}.`, opts, opts.indexOf(a), `${AR.explain} ${a}`));
+    }
+    return out;
+  },
+  imperatives(){
+    const opts=["Open","Close","Sit down","Stand up"];
+    const out=[];
+    const objects=["your book","the door","your bag","the window"];
+    for(let i=0;i<45;i++){
+      const correct=pick(opts);
+      const obj=pick(objects);
+      const sentence = `${correct} ${obj}.`;
+      const wrong = `${obj} ${correct}.`;
+      const choices=shuffle([sentence, wrong, `Please ${correct.toLowerCase()} ${obj}.`, `${correct} now ${obj}.`]);
+      out.push(q("Choose the correct imperative sentence:", choices, choices.indexOf(sentence), `${AR.explain} \u0627\u0644\u0623\u0645\u0631 \u064a\u0628\u062f\u0623 \u0628\u0627\u0644\u0641\u0639\u0644`));
+    }
+    return out;
+  },
+  possessiveAdj(){
+    const opts=["my","your","his","her","our","their"];
+    const out=[];
+    const cases=[
+      {who:"I",a:"my"},
+      {who:"You",a:"your"},
+      {who:"Ali (boy)",a:"his"},
+      {who:"Sara (girl)",a:"her"},
+      {who:"We",a:"our"},
+      {who:"They",a:"their"},
+    ];
+    const nouns=["book","pen","bag","car","house","cat"];
+    for(let i=0;i<55;i++){
+      const c=pick(cases), n=pick(nouns);
+      out.push(q(`${c.who}: ___ ${n}`, opts, opts.indexOf(c.a), `${AR.explain} ${c.who} \u2192 ${c.a}`));
+    }
+    return out;
+  },
+
+  simplePresent(){
+    const verbs=[{v:"play",he:"plays"},{v:"go",he:"goes"},{v:"watch",he:"watches"},{v:"study",he:"studies"},{v:"read",he:"reads"},{v:"drink",he:"drinks"}];
+    const subjHe=["He","She","Ali","My brother"];
+    const subjThey=["I","You","We","They"];
+    const out=[];
+    for(let i=0;i<30;i++){
+      const vb=pick(verbs), s=pick(subjHe);
+      out.push(q(`${s} ___ English.`, [vb.v,vb.he,vb.v+"ing",vb.v+"ed"], 1, `${AR.explain} \u0645\u0641\u0631\u062f \u2192 ${vb.he}`));
+    }
+    for(let i=0;i<30;i++){
+      const vb=pick(verbs), s=pick(subjThey);
+      out.push(q(`${s} ___ English.`, [vb.v,vb.he,vb.v+"ing",vb.v+"ed"], 0, `${AR.explain} \u062c\u0645\u0639/\u0623\u0646\u0627/\u0623\u0646\u062a \u2192 ${vb.v}`));
+    }
+    return out;
+  },
+  doDoesQ(){
+    const opts=["Do","Does","Did","Is"];
+    const verbs=["like","play","read","eat","watch","go"];
+    const subj1=["you","we","they","I"];
+    const subj2=["he","she","Ali","your father"];
+    const out=[];
+    for(let i=0;i<30;i++){
+      const s=pick(subj1), v=pick(verbs);
+      out.push(q(`___ ${s} ${v} apples?`, opts, 0, `${AR.explain} ${s} \u2192 Do`));
+    }
+    for(let i=0;i<30;i++){
+      const s=pick(subj2), v=pick(verbs);
+      out.push(q(`___ ${s} ${v} milk?`, opts, 1, `${AR.explain} ${s} \u2192 Does`));
+    }
+    return out;
+  },
+  dontDoesnt(){
+    const opts=["don't","doesn't","isn't","aren't"];
+    const verbs=["like","play","eat","watch","read","go"];
+    const subj1=["I","You","We","They"];
+    const subj2=["He","She","Ali","My brother"];
+    const out=[];
+    for(let i=0;i<30;i++){
+      const s=pick(subj1), v=pick(verbs);
+      out.push(q(`${s} ___ ${v} tea.`, opts, 0, `${AR.explain} ${s} \u2192 don't`));
+    }
+    for(let i=0;i<30;i++){
+      const s=pick(subj2), v=pick(verbs);
+      out.push(q(`${s} ___ ${v} tea.`, opts, 1, `${AR.explain} ${s} \u2192 doesn't`));
+    }
+    return out;
+  },
+  thereIsAre(){
+    const opts=["is","are","am","be"];
+    const nums=[1,2,3,4,5];
+    const things=["book","pen","apple","chair","car"];
+    const out=[];
+    for(let i=0;i<40;i++){
+      const n=pick(nums), t=pick(things);
+      const a=(n===1)?"is":"are";
+      const text=(n===1) ? `There ___ a ${t} on the table.` : `There ___ ${n} ${t}s on the table.`;
+      out.push(q(text, opts, opts.indexOf(a), `${AR.explain} ${a}`));
+    }
+    return out;
+  },
+  someAny(){
+    const opts=["some","any","a","an"];
+    const foods=["milk","water","rice","juice","bread"];
+    const out=[];
+    for(let i=0;i<25;i++){
+      const f=pick(foods);
+      out.push(q(`I have ___ ${f}.`, opts, 0, `${AR.explain} \u0645\u062b\u0628\u062a \u2192 some`));
+    }
+    for(let i=0;i<25;i++){
+      const f=pick(foods);
+      out.push(q(`Do you have ___ ${f}?`, opts, 1, `${AR.explain} \u0633\u0624\u0627\u0644 \u2192 any`));
+    }
+    return out;
+  },
+  objectPronouns(){
+    const out=[];
+    const opts=["me","him","her","them"];
+    const cases=[
+      {t:"Give ___ the book. (to I)", a:"me"},
+      {t:"I see ___. (Ali)", a:"him"},
+      {t:"I help ___. (Sara)", a:"her"},
+      {t:"I like ___. (my friends)", a:"them"},
+    ];
+    for(let i=0;i<45;i++){
+      const x=pick(cases);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+  frequency(){
+    const out=[];
+    const opts=["always","usually","sometimes","never"];
+    const verbs=["drink water","play football","do homework","read books","go to school"];
+    const subs=["I","He","She","They","We"];
+    for(let i=0;i<55;i++){
+      const s=pick(subs), v=pick(verbs), a=pick(opts);
+      out.push(q(`${s} ___ ${v}.`, opts, opts.indexOf(a), `${AR.tip} \u0627\u0644\u0643\u0644\u0645\u0629 \u0642\u0628\u0644 \u0627\u0644\u0641\u0639\u0644`));
+    }
+    return out;
+  },
+  whEasy(){
+    const out=[];
+    const opts=["What","Who","Where","When"];
+    const qs=[
+      {t:"___ is your name?", a:"What"},
+      {t:"___ is he?", a:"Who"},
+      {t:"___ is this?", a:"What"},
+      {t:"___ do you live?", a:"Where"},
+      {t:"___ do we meet?", a:"When"},
+      {t:"___ is your teacher?", a:"Who"},
+    ];
+    for(let i=0;i<45;i++){
+      const x=pick(qs);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+
+  presentCont(){
+    const out=[];
+    const opts=["am","is","are","be"];
+    const verbs=["play","read","run","study","eat","write"];
+    const subs=[{s:"I",be:"am"},{s:"He",be:"is"},{s:"She",be:"is"},{s:"They",be:"are"},{s:"We",be:"are"},{s:"You",be:"are"}];
+    for(let i=0;i<55;i++){
+      const x=pick(subs), v=pick(verbs);
+      out.push(q(`${x.s} ___ ${v}ing now.`, opts, opts.indexOf(x.be), `${AR.explain} ${x.s} \u2192 ${x.be}`));
+    }
+    return out;
+  },
+  wasWere(){
+    const out=[];
+    const opts=["was","were","is","are"];
+    const subs=[{s:"I",a:"was"},{s:"He",a:"was"},{s:"She",a:"was"},{s:"It",a:"was"},{s:"You",a:"were"},{s:"We",a:"were"},{s:"They",a:"were"}];
+    const tails=["happy","at school","tired","in the park","at home"];
+    for(let i=0;i<55;i++){
+      const x=pick(subs), t=pick(tails);
+      out.push(q(`Yesterday, ${x.s} ___ ${t}.`, opts, opts.indexOf(x.a), `${AR.explain} ${x.s} \u2192 ${x.a}`));
+    }
+    return out;
+  },
+  pastTimeWords(){
+    const opts=["yesterday","tomorrow","now","usually"];
+    const out=[];
+    const sentences=[
+      {t:"I played football ___.", a:"yesterday"},
+      {t:"We visited grandma ___.", a:"yesterday"},
+      {t:"He watched TV ___.", a:"yesterday"},
+    ];
+    for(let i=0;i<35;i++){
+      const x=pick(sentences);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} \u0643\u0644\u0645\u0629 \u0645\u0627\u0636\u064a \u0634\u0627\u0626\u0639\u0629`));
+    }
+    return out;
+  },
+  pastRegular(){
+    const out=[];
+    const verbs=["play","visit","watch","clean","help","open","finish"];
+    const tails=["yesterday","last week","two days ago"];
+    for(let i=0;i<70;i++){
+      const v=pick(verbs), t=pick(tails);
+      const opts=shuffle([v+"ed", v, v+"ing", v+"s"]);
+      out.push(q(`${t}, I ___ (${v}) football.`, opts, opts.indexOf(v+"ed"), `${AR.explain} past regular \u2192 ${v}ed`));
+    }
+    return out;
+  },
+  pastIrregular(){
+    const list=[{base:"go",past:"went"},{base:"eat",past:"ate"},{base:"see",past:"saw"},{base:"buy",past:"bought"},{base:"come",past:"came"},{base:"take",past:"took"},{base:"have",past:"had"}];
+    const out=[];
+    for(let i=0;i<70;i++){
+      const x=pick(list);
+      const opts=shuffle([x.past, x.base+"ed", x.base, x.base+"ing"]);
+      out.push(q(`Yesterday, we ___ (${x.base}) to school.`, opts, opts.indexOf(x.past), `${AR.explain} ${x.base} \u2192 ${x.past}`));
+    }
+    return out;
+  },
+  didnt(){
+    const opts=["didn't","don't","doesn't","wasn't"];
+    const verbs=["go","play","eat","watch","read","visit"];
+    const subs=["I","He","She","They","We","You"];
+    const out=[];
+    for(let i=0;i<55;i++){
+      const s=pick(subs), v=pick(verbs);
+      out.push(q(`${s} ___ ${v} yesterday.`, opts, 0, `${AR.explain} past negative \u2192 didn't + base verb`));
+    }
+    return out;
+  },
+  didQuestions(){
+    const opts=["Did","Do","Does","Is"];
+    const verbs=["go","play","eat","watch","read","visit"];
+    const subs=["you","he","she","they","we"];
+    const out=[];
+    for(let i=0;i<55;i++){
+      const s=pick(subs), v=pick(verbs);
+      out.push(q(`___ ${s} ${v} yesterday?`, opts, 0, `${AR.explain} past question \u2192 Did`));
+    }
+    return out;
+  },
+
+  prepositionsTime(){
+    const out=[];
+    const opts=["at","on","in","to"];
+    const times=[{t:"7 o'clock",a:"at"},{t:"Monday",a:"on"},{t:"June",a:"in"},{t:"2026",a:"in"},{t:"night",a:"at"}];
+    for(let i=0;i<60;i++){
+      const x=pick(times);
+      out.push(q(`We meet ___ ${x.t}.`, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+
+  comparatives(){
+    const pairs=[{adj:"tall",comp:"taller"},{adj:"fast",comp:"faster"},{adj:"small",comp:"smaller"},{adj:"big",comp:"bigger"},{adj:"happy",comp:"happier"},{adj:"interesting",comp:"more interesting"},{adj:"dangerous",comp:"more dangerous"}];
+    const out=[];
+    for(let i=0;i<60;i++){
+      const x=pick(pairs);
+      const opts=shuffle([x.comp, x.adj, "most "+x.adj, x.adj+"est"]);
+      out.push(q(`A car is ___ than a bike. (${x.adj})`, opts, opts.indexOf(x.comp), `${AR.explain} comparative \u2192 ${x.comp}`));
+    }
+    return out;
+  },
+  superlatives(){
+    const pairs=[{adj:"tall",sup:"tallest"},{adj:"fast",sup:"fastest"},{adj:"small",sup:"smallest"},{adj:"happy",sup:"happiest"},{adj:"interesting",sup:"most interesting"},{adj:"dangerous",sup:"most dangerous"}];
+    const out=[];
+    for(let i=0;i<60;i++){
+      const x=pick(pairs);
+      const opts=shuffle([x.sup, x.adj, x.adj+"er", "more "+x.adj]);
+      out.push(q(`Ali is the ___ boy in class. (${x.adj})`, opts, opts.indexOf(x.sup), `${AR.explain} superlative \u2192 ${x.sup}`));
+    }
+    return out;
+  },
+  goingTo(){
+    const out=[];
+    const opts=["am","is","are","was"];
+    const subs=[{s:"I",a:"am"},{s:"He",a:"is"},{s:"She",a:"is"},{s:"They",a:"are"},{s:"We",a:"are"},{s:"You",a:"are"}];
+    const verbs=["study","play","visit my grandma","buy a book","clean the room","help my mother"];
+    for(let i=0;i<65;i++){
+      const x=pick(subs), v=pick(verbs);
+      out.push(q(`${x.s} ___ going to ${v} tomorrow.`, opts, opts.indexOf(x.a), `${AR.explain} ${x.s} \u2192 ${x.a} going to`));
+    }
+    return out;
+  },
+  willFuture(){
+    const out=[];
+    const opts=["will","am","does","was"];
+    const verbs=["help you","visit my grandma","study tonight","buy a book","call you","play later","go home"];
+    const subs=["I","He","She","They","We","You","It"];
+    for(let i=0;i<65;i++){
+      const s=pick(subs), v=pick(verbs);
+      out.push(q(`${s} ___ ${v}.`, opts, 0, `${AR.explain} future \u2192 will`));
+    }
+    return out;
+  },
+
+  countableUncountable(){
+    const out=[];
+    const opts1=["many","much","a","an"];
+    const count=["apples","books","pens","cars"];
+    const uncount=["water","milk","rice","juice"];
+    for(let i=0;i<35;i++){
+      const w=pick(count);
+      out.push(q(`I have ___ ${w}.`, opts1, 0, `${AR.explain} many + countable`));
+    }
+    for(let i=0;i<35;i++){
+      const w=pick(uncount);
+      out.push(q(`I have ___ ${w}.`, opts1, 1, `${AR.explain} much + uncountable`));
+    }
+    return out;
+  },
+
+  must(){
+    const out=[];
+    const opts=["must","mustn't","can","can't"];
+    const rules=[
+      {t:"You ___ do homework.", a:"must"},
+      {t:"You ___ run in the classroom.", a:"mustn't"},
+      {t:"Students ___ be polite.", a:"must"},
+      {t:"You ___ smoke.", a:"mustn't"},
+      {t:"You ___ listen to the teacher.", a:"must"},
+    ];
+    for(let i=0;i<60;i++){
+      const x=pick(rules);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+  should(){
+    const out=[];
+    const opts=["should","shouldn't","must","can"];
+    const rules=[
+      {t:"You ___ sleep early.", a:"should"},
+      {t:"You ___ eat too much candy.", a:"shouldn't"},
+      {t:"You ___ study for the test.", a:"should"},
+      {t:"You ___ be late.", a:"shouldn't"},
+      {t:"You ___ drink water.", a:"should"},
+    ];
+    for(let i=0;i<60;i++){
+      const x=pick(rules);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+
+  wh(){
+    const out=[];
+    const opts=["Where","When","Why","What"];
+    const qs=[
+      {t:"___ do you live?", a:"Where"},
+      {t:"___ do we meet?", a:"When"},
+      {t:"___ do you study English?", a:"Why"},
+      {t:"___ do you want?", a:"What"},
+      {t:"___ do they play?", a:"Where"},
+      {t:"___ do you go to school?", a:"When"},
+    ];
+    for(let i=0;i<65;i++){
+      const x=pick(qs);
+      out.push(q(x.t, opts, opts.indexOf(x.a), `${AR.explain} ${x.a}`));
+    }
+    return out;
+  },
+
+  pastMix(){ return shuffle([ ...GEN.pastRegular().slice(0,25), ...GEN.pastIrregular().slice(0,25), ...GEN.didnt().slice(0,20) ]); },
+  presentVsCont(){
+    const out=[];
+    const opts=["Simple Present","Present Continuous","Past Simple","Future"];
+    const habits=["play football","drink water","read books","go to school","watch TV"];
+    const nowActs=["playing","drinking","reading","going","watching"];
+    for(let i=0;i<40;i++){
+      const h=pick(habits);
+      out.push(q(`"${h}" (habit) \u2192 choose tense`, opts, 0, `${AR.explain} \u0639\u0627\u062f\u0629 \u2192 Simple Present`));
+    }
+    for(let i=0;i<40;i++){
+      const a=pick(nowActs);
+      out.push(q(`"I am ${a} now." \u2192 choose tense`, opts, 1, `${AR.explain} now \u2192 Present Continuous`));
+    }
+    return out;
+  },
+
+  revToBeHave(){ return shuffle([ ...GEN.toBe().slice(0,30), ...GEN.haveHas().slice(0,30) ]); },
+  revPresent(){ return shuffle([ ...GEN.simplePresent().slice(0,30), ...GEN.doDoesQ().slice(0,30), ...GEN.dontDoesnt().slice(0,20) ]); },
+  revPast(){ return shuffle([ ...GEN.wasWere().slice(0,25), ...GEN.didQuestions().slice(0,25), ...GEN.didnt().slice(0,25) ]); },
+  willVsGoingTo(){
+    const out=[];
+    const opts=["going to","will","was/were","do/does"];
+    for(let i=0;i<40;i++){
+      out.push(q("Plan for tomorrow: I am ___ study.", opts, 0, `${AR.explain} plan \u2192 going to`));
+    }
+    for(let i=0;i<40;i++){
+      out.push(q("Promise: I ___ help you.", opts, 1, `${AR.explain} promise \u2192 will`));
+    }
+    return out;
+  },
+  compSuperMix(){ return shuffle([ ...GEN.comparatives().slice(0,30), ...GEN.superlatives().slice(0,30) ]); },
+  modalsMix(){ return shuffle([ ...GEN.canCant().slice(0,25), ...GEN.must().slice(0,25), ...GEN.should().slice(0,25) ]); },
+  prepositionsMix(){ return shuffle([ ...GEN.prepositionsPlace().slice(0,30), ...GEN.prepositionsTime().slice(0,30) ]); },
+  bigMixA(){ return shuffle([ ...GEN.toBe().slice(0,15), ...GEN.aAn().slice(0,15), ...GEN.simplePresent().slice(0,15), ...GEN.presentCont().slice(0,15), ...GEN.wasWere().slice(0,15) ]); },
+  bigMixB(){ return shuffle([ ...GEN.didQuestions().slice(0,15), ...GEN.didnt().slice(0,15), ...GEN.goingTo().slice(0,15), ...GEN.willFuture().slice(0,15), ...GEN.someAny().slice(0,15) ]); },
+
+  finalMix1(){ return shuffle([ ...GEN.toBe().slice(0,25), ...GEN.aAn().slice(0,25), ...GEN.pluralBasic().slice(0,25), ...GEN.thisThatEasy().slice(0,25) ]); },
+  finalMix2(){ return shuffle([ ...GEN.pluralRules().slice(0,20), ...GEN.demonstratives().slice(0,20), ...GEN.haveHas().slice(0,20), ...GEN.canCant().slice(0,20), ...GEN.prepositionsPlace().slice(0,20) ]); },
+  finalMix3(){ return shuffle([ ...GEN.simplePresent().slice(0,20), ...GEN.doDoesQ().slice(0,20), ...GEN.dontDoesnt().slice(0,20), ...GEN.someAny().slice(0,20), ...GEN.objectPronouns().slice(0,20) ]); },
+  finalMix4(){ return shuffle([ ...GEN.wasWere().slice(0,20), ...GEN.pastRegular().slice(0,20), ...GEN.pastIrregular().slice(0,20), ...GEN.didnt().slice(0,20), ...GEN.didQuestions().slice(0,20), ...GEN.comparatives().slice(0,20) ]); },
+  finalMix5(){ return shuffle([ ...GEN.superlatives().slice(0,20), ...GEN.goingTo().slice(0,20), ...GEN.willFuture().slice(0,20), ...GEN.countableUncountable().slice(0,20), ...GEN.must().slice(0,20), ...GEN.should().slice(0,20) ]); },
+  finalMix6(){ return shuffle([ ...GEN.bigMixA().slice(0,25), ...GEN.bigMixB().slice(0,25), ...GEN.compSuperMix().slice(0,25), ...GEN.modalsMix().slice(0,25), ...GEN.prepositionsMix().slice(0,25) ]); },
+};
+
+/* =========================
+   Game state & storage
+   ========================= */
+const TARGET_CORRECT = 10;
+const MAX_TRIES = 3;
+const LS_KEY = "iraq_primary_en_game_10stages_v1";
+
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(e){ return null; }
+}
+function initProgress(){
+  const p={grades:{}};
+  Object.keys(CUR).forEach(gid=>{
+    p.grades[gid]={ unlockedStage:0, completedStages:{}, bestScoreByStage:{} };
+  });
+  return p;
+}
+let progress = loadProgress() || initProgress();
+
+function saveProgress(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(progress)); pulseSave(); }catch(e){}
+}
+
+const state={
+  gradeId:null,
+  stageId:null,
+  pool:[],
+  ptr:0,
+  attempts:0,
+  score:0,
+  correct:0,
+  locked:true,
+  answeredCorrect:false,
+  lessonHidden:false
+};
+
+/* =========================
+   UI refs
+   ========================= */
+const $ = (id)=>document.getElementById(id);
+const gradeGrid = $("gradeGrid");
+const stageList = $("stageList");
+const uiGradeName = $("uiGradeName");
+const uiStageName = $("uiStageName");
+
+const uiScore = $("uiScore");
+const uiTopic = $("uiTopic");
+const uiAttempts = $("uiAttempts");
+const uiQuestionText = $("uiQuestionText");
+const uiPrompt = $("uiPrompt");
+const choices = $("choices");
+const feedback = $("feedback");
+
+const uiBar = $("uiBar");
+const uiQIndex = $("uiQIndex");
+const uiQTotal = $("uiQTotal");
+
+const btnStart = $("btnStart");
+const btnBack = $("btnBack");
+const btnResetProgress = $("btnResetProgress");
+const btnChangeQ = $("btnChangeQ");
+const btnNext = $("btnNext");
+const saveBadge = $("saveBadge");
+
+const toast = $("toast");
+const toastMsg = $("toastMsg");
+const toastX = $("toastX");
+
+const lessonBox = $("lessonBox");
+const lessonTitle = $("lessonTitle");
+const lessonTopic = $("lessonTopic");
+const lessonRule = $("lessonRule");
+const lessonExamples = $("lessonExamples");
+const btnToggleLesson = $("btnToggleLesson");
+
+/* Header */
+const btnFacebook = $("btnFacebook");
+const btnCall = $("btnCall");
+
+/* =========================
+   UI apply
+   ========================= */
+function applyUI(){
+  $("appTitle").textContent = AR.appTitle;
+  $("appSub").textContent = AR.appSub;
+
+  $("lblGrade").textContent = AR.gradeLbl;
+  $("lblStage").textContent = AR.stageLbl;
+  $("lblPhone").textContent = AR.phoneLbl;
+
+  btnResetProgress.textContent = AR.reset;
+  $("selectTitle").textContent = AR.selectTitle;
+  $("selectHint").textContent = AR.selectHint;
+  btnStart.textContent = AR.start;
+  btnBack.textContent = AR.back;
+  $("triesHint").textContent = AR.triesHint;
+
+  $("playArea").textContent = AR.playArea;
+  $("lblScore").textContent = AR.score;
+  $("lblQ").textContent = AR.q;
+  $("lblTries").textContent = AR.tries;
+  btnChangeQ.textContent = AR.changeQ;
+  btnNext.textContent = AR.next;
+
+  $("goalHint").textContent = `${AR.goalPrefix} ${TARGET_CORRECT} ${AR.goalSuffix}`;
+  $("footNote").textContent = "\u0645\u0644\u0641 \u0648\u0627\u062d\u062f index.html \u2014 \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u0647\u0627\u062a\u0641 \u0648\u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631.";
+
+  saveBadge.textContent = AR.savedAuto;
+
+  lessonTitle.textContent = AR.lesson;
+  btnToggleLesson.textContent = AR.hideLesson;
+
+  /* زر مكتب التفوق */
+  btnFacebook.textContent = AR.fbBtn;
+  btnCall.textContent = AR.callBtn;
+}
+
+/* =========================
+   Toast + feedback
+   ========================= */
+function showToast(html){
+  toastMsg.innerHTML = html;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>toast.classList.remove("show"), 2500);
+}
+toastX.addEventListener("click", ()=>toast.classList.remove("show"));
+
+function showFeedback(ok, title, body){
+  feedback.style.display="block";
+  feedback.className = ok ? "feedback ok" : "feedback bad";
+  feedback.innerHTML = `<div><b>${title}</b></div><div class="small">${body}</div>`;
+}
+function hideFeedback(){
+  feedback.style.display="none";
+  feedback.className="feedback";
+  feedback.innerHTML="";
+}
+
+function setHearts(left){
+  [$("h1"),$("h2"),$("h3")].forEach((h,i)=>h.classList.toggle("off", i>=left));
+}
+
+function pulseSave(){
+  saveBadge.textContent = AR.savedOk;
+  saveBadge.classList.add("ok");
+  clearTimeout(pulseSave._t);
+  pulseSave._t=setTimeout(()=>{
+    saveBadge.textContent = AR.savedAuto;
+    saveBadge.classList.remove("ok");
+  }, 1400);
+}
+
+/* =========================
+   Render grades / stages
+   ========================= */
+function renderGrades(){
+  gradeGrid.innerHTML="";
+  Object.keys(CUR).forEach(gid=>{
+    const g=CUR[gid];
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="tile";
+    btn.innerHTML = `<p class="t1">${g.name_ar}</p><p class="t2">Stages: ${g.stages.length}</p>`;
+    btn.addEventListener("click", ()=>selectGrade(+gid));
+    gradeGrid.appendChild(btn);
+  });
+  syncGradeUI();
+}
+function syncGradeUI(){
+  [...gradeGrid.children].forEach((node, idx)=>{
+    const gid = idx+1;
+    node.classList.toggle("selected", state.gradeId===gid);
+  });
+}
+function renderStages(){
+  stageList.innerHTML="";
+  if(!state.gradeId){
+    stageList.innerHTML = `<div class="hint">${AR.selectHint}</div>`;
+    uiGradeName.textContent="—";
+    uiStageName.textContent="—";
+    lessonBox.style.display="none";
+    return;
+  }
+
+  const gid=String(state.gradeId);
+  const g=CUR[gid];
+  const p=progress.grades[gid];
+  const unlocked=p.unlockedStage;
+
+  g.stages.forEach((st, i)=>{
+    const locked = i>unlocked;
+    const completed = !!p.completedStages[String(i)];
+    const best = p.bestScoreByStage[String(i)] ?? 0;
+
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="tile"+(state.stageId===i?" selected":"");
+    btn.disabled = locked;
+
+    let badgeHtml="";
+    if(st.isTest){
+      badgeHtml = `<span class="badge test">${AR.test}</span>`;
+    }else if(completed){
+      badgeHtml = `<span class="badge ok">${AR.completed}</span>`;
+    }else if(locked){
+      badgeHtml = `<span class="badge lock">${AR.locked}</span>`;
+    }else{
+      badgeHtml = `<span class="badge play">${AR.open}</span>`;
+    }
+
+    btn.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="t1">${st.title_ar}</div>
+        <div class="t2">Best: ${best}</div>
+      </div>
+      ${badgeHtml}
+    `;
+    btn.addEventListener("click", ()=>selectStage(i));
+    stageList.appendChild(btn);
+  });
+
+  uiGradeName.textContent=g.name_ar;
+  uiStageName.textContent = (state.stageId!=null) ? g.stages[state.stageId].title_ar : "—";
+}
+
+function selectGrade(id){
+  state.gradeId=id;
+  state.stageId=null;
+  syncGradeUI();
+  renderStages();
+  stopGameView();
+  showToast(`<b>${CUR[String(id)].name_ar}</b>`);
+}
+function selectStage(id){
+  state.stageId=id;
+  uiStageName.textContent = CUR[String(state.gradeId)].stages[id].title_ar;
+  renderStages();
+  renderLesson();
+  stopGameView();
+  showToast(AR.ready);
+}
+
+/* =========================
+   Lesson panel
+   ========================= */
+btnToggleLesson.addEventListener("click", ()=>{
+  state.lessonHidden = !state.lessonHidden;
+  renderLesson();
+});
+
+function renderLesson(){
+  if(state.gradeId==null || state.stageId==null){
+    lessonBox.style.display="none";
+    return;
+  }
+  const st = CUR[String(state.gradeId)].stages[state.stageId];
+  lessonBox.style.display="block";
+  lessonTopic.textContent = st.topic_ar;
+  lessonRule.textContent = st.rule_ar;
+  lessonExamples.textContent = `${AR.examples}:\n- ${st.examples.join("\n- ")}`;
+  lessonBox.classList.toggle("hidden", state.lessonHidden);
+  btnToggleLesson.textContent = state.lessonHidden ? AR.showLesson : AR.hideLesson;
+}
+
+/* =========================
+   Game flow
+   ========================= */
+function scoreForTry(attempts){
+  if(attempts===0) return 10;
+  if(attempts===1) return 7;
+  if(attempts===2) return 5;
+  return 3;
+}
+
+function buildPool(){
+  const st = CUR[String(state.gradeId)].stages[state.stageId];
+  const maker = GEN[st.gen];
+  const bank = maker ? maker() : [];
+  shuffle(bank);
+  return bank;
+}
+function currentQ(){
+  if(state.ptr >= state.pool.length){
+    state.pool = buildPool();
+    state.ptr = 0;
+  }
+  return state.pool[state.ptr];
+}
+function updateProgressUI(){
+  uiScore.textContent = String(state.score);
+  uiQTotal.textContent = String(TARGET_CORRECT);
+  uiQIndex.textContent = String(Math.min(state.correct+1, TARGET_CORRECT));
+  const pct = Math.round((state.correct / TARGET_CORRECT) * 100);
+  uiBar.style.width = pct + "%";
+}
+
+function startStage(){
+  if(state.gradeId==null || state.stageId==null){
+    showToast(AR.pickFirst);
+    return;
+  }
+  state.pool = buildPool();
+  state.ptr=0;
+  state.attempts=0;
+  state.score=0;
+  state.correct=0;
+  state.locked=false;
+  state.answeredCorrect=false;
+
+  $("goalHint").textContent = `${AR.goalPrefix} ${TARGET_CORRECT} ${AR.goalSuffix}`;
+  renderLesson();
+  renderQuestion();
+  hideFeedback();
+}
+
+function stopGameView(){
+  state.locked=true;
+  uiScore.textContent="0";
+  uiTopic.textContent="—";
+  uiAttempts.textContent=AR.attemptFmt(0);
+  uiQuestionText.textContent="Select grade & stage then Start.";
+  uiPrompt.textContent="";
+  choices.innerHTML="";
+  btnChangeQ.disabled=true;
+  btnNext.disabled=true;
+  uiBar.style.width="0%";
+  uiQIndex.textContent="0";
+  uiQTotal.textContent=String(TARGET_CORRECT);
+  setHearts(MAX_TRIES);
+  hideFeedback();
+}
+
+function renderQuestion(){
+  if(state.locked) return;
+
+  if(state.correct >= TARGET_CORRECT){
+    finishStage();
+    return;
+  }
+
+  const st = CUR[String(state.gradeId)].stages[state.stageId];
+  const qx = currentQ();
+
+  state.attempts=0;
+  state.answeredCorrect=false;
+
+  uiTopic.textContent = st.topic_ar;
+  uiAttempts.textContent = AR.attemptFmt(state.attempts);
+  uiQuestionText.textContent = qx.text;
+  uiPrompt.textContent = "Choose the correct answer.";
+  setHearts(MAX_TRIES);
+
+  btnChangeQ.disabled=true;
+  btnNext.disabled=true;
+  hideFeedback();
+
+  choices.innerHTML="";
+  qx.options.forEach((opt, idx)=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="choice";
+    btn.innerHTML = `<div class="en">${opt}</div><div class="tag">Choice</div>`;
+    btn.addEventListener("click", ()=>answer(idx));
+    choices.appendChild(btn);
+  });
+
+  updateProgressUI();
+}
+
+function answer(sel){
+  if(state.locked) return;
+  if(state.answeredCorrect) return;
+
+  const qx = currentQ();
+  const correct = sel === qx.answerIndex;
+
+  [...choices.children].forEach((node, idx)=>{
+    node.classList.remove("correct","wrong");
+    if(idx===sel) node.classList.add(correct ? "correct" : "wrong");
+  });
+
+  if(correct){
+    state.answeredCorrect=true;
+    state.score += scoreForTry(state.attempts);
+    state.correct += 1;
+    updateProgressUI();
+    showFeedback(true, "✅ " + AR.correct, `${qx.explain_ar}`);
+    btnNext.disabled=false;
+    btnChangeQ.disabled=true;
+  }else{
+    state.attempts += 1;
+    uiAttempts.textContent = AR.attemptFmt(state.attempts);
+    setHearts(Math.max(0, MAX_TRIES - state.attempts));
+
+    if(state.attempts >= MAX_TRIES){
+      showFeedback(false, "❌ " + AR.three, `${AR.tip} ${qx.explain_ar}`);
+      btnChangeQ.disabled=false;
+      btnNext.disabled=true;
+    }else{
+      showFeedback(false, "❌ " + AR.wrong, `${AR.tip} ${qx.explain_ar}`);
+      btnChangeQ.disabled=true;
+      btnNext.disabled=true;
+    }
+  }
+}
+
+function nextQuestion(){
+  if(state.locked) return;
+  state.ptr += 1;
+  renderQuestion();
+}
+function changeQuestion(){
+  if(state.locked) return;
+  if(state.attempts < MAX_TRIES) return;
+
+  const cur = state.pool[state.ptr];
+  state.pool.splice(state.ptr, 1);
+  state.pool.push(cur);
+
+  showToast(AR.changed);
+  renderQuestion();
+}
+
+function finishStage(){
+  const gid = String(state.gradeId);
+  const sid = String(state.stageId);
+  const p = progress.grades[gid];
+
+  p.completedStages[sid]=true;
+  p.bestScoreByStage[sid]=Math.max(p.bestScoreByStage[sid] ?? 0, state.score);
+
+  if(p.unlockedStage < state.stageId + 1 && (state.stageId + 1) < CUR[gid].stages.length){
+    p.unlockedStage = state.stageId + 1;
+  }
+
+  saveProgress();
+  renderStages();
+
+  const stageName = CUR[gid].stages[state.stageId].title_ar;
+  showFeedback(true, "🏁 " + AR.finished, `${stageName}\n${AR.yourScore} ${state.score}`);
+  btnNext.disabled=true;
+  btnChangeQ.disabled=true;
+}
+
+/* =========================
+   Buttons
+   ========================= */
+btnStart.addEventListener("click", startStage);
+btnBack.addEventListener("click", ()=>{
+  stopGameView();
+  showToast(AR.back);
+});
+btnNext.addEventListener("click", nextQuestion);
+btnChangeQ.addEventListener("click", changeQuestion);
+
+btnResetProgress.addEventListener("click", ()=>{
+  if(!confirm("Reset progress?")) return;
+  localStorage.removeItem(LS_KEY);
+  progress = initProgress();
+  saveProgress();
+  state.gradeId=null;
+  state.stageId=null;
+  stopGameView();
+  renderGrades();
+  renderStages();
+  showToast(AR.savedOk);
+});
+
+/* =========================
+   Init
+   ========================= */
+applyUI();
+renderGrades();
+renderStages();
+stopGameView();
+</script>
+</body>
+</html>
